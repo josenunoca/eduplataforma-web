@@ -1,0 +1,127 @@
+<artifact id="admin-final-download" type="text/html" language="html" title="admin-complete.html - PRONTO PARA DOWNLOAD"> <!DOCTYPE html> <html lang="pt"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>EduPlataforma · Admin Dashboard</title> <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js"></script> <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js"></script> <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js"></script> <link rel="stylesheet" href="styles.css"> <style> .admin-wrapper { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+.admin-sidebar {
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+color: white;
+padding: 20px;
+position: fixed;
+height: 100vh;
+width: 250px;
+overflow-y: auto;
+}
+
+.admin-logo {
+font-size: 20px;
+font-weight: bold;
+margin-bottom: 30px;
+text-align: center;
+padding: 10px 0;
+}
+
+.admin-user {
+padding: 15px;
+background: rgba(255,255,255,0.1);
+border-radius: 8px;
+margin-bottom: 30px;
+font-size: 12px;
+}
+
+.admin-user strong {
+display: block;
+margin-bottom: 5px;
+}
+
+.admin-menu {
+list-style: none;
+}
+
+.admin-menu li {
+margin-bottom: 10px;
+}
+
+.admin-menu a {
+color: white;
+text-decoration: none;
+display: block;
+padding: 12px;
+border-radius: 6px;
+transition: all 0.3s;
+cursor: pointer;
+}
+
+.admin-menu a:hover,
+.admin-menu a.active {
+background: rgba(255,255,255,0.2);
+}
+
+.admin-main {
+grid-column: 2;
+margin-left: 250px;
+}
+
+.admin-dashboard {
+padding: 30px 40px;
+}
+
+.section {
+display: none;
+}
+
+.section.active {
+display: block;
+}
+
+.section h2 {
+color: #333;
+margin-bottom: 20px;
+font-size: 22px;
+}
+
+.stats {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+gap: 20px;
+margin-bottom: 30px;
+}
+
+.stat-card {
+background: white;
+padding: 20px;
+border-radius: 12px;
+box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+text-align: center;
+}
+
+.stat-card h3 {
+color: #666;
+font-size: 14px;
+margin-bottom: 10px;
+}
+
+.stat-card .number {
+color: #667eea;
+font-size: 32px;
+font-weight: bold;
+}
+
+@media (max-width: 768px) {
+.admin-wrapper {
+grid-template-columns: 1fr;
+}
+
+.admin-sidebar {
+position: relative;
+width: 100%;
+height: auto;
+}
+
+.admin-main {
+margin-left: 0;
+}
+
+.admin-dashboard {
+padding: 20px;
+}
+}
+</style>
+
+</head> <body> <div class="admin-wrapper"> <!-- SIDEBAR --> <aside class="admin-sidebar"> <div class="admin-logo">🎓 EduPlataforma</div> <div class="admin-user"> <strong id="adminName">Administrador</strong> <span id="adminEmail">admin@email.com</span> </div> <ul class="admin-menu"> <li><a onclick="showSection('dashboard')" class="active">📊 Dashboard</a></li> <li><a onclick="showSection('usuarios')">👥 Utilizadores</a></li> <li><a onclick="showSection('institucoes')">🏫 Instituições</a></li> <li><a onclick="showSection('professores')">👨‍🏫 Professores</a></li> <li><a onclick="showSection('alunos')">👩‍🎓 Alunos</a></li> <li><a onclick="showSection('disciplinas')">📚 Disciplinas</a></li> <li><a onclick="firebaseLogout()" style="margin-top: 30px; color: #ffaaaa;">🚪 Sair</a></li> </ul> </aside> <!-- MAIN CONTENT --> <main class="admin-main"> <div class="dashboard-header" style="margin: 0 -40px 20px -40px; padding: 20px 40px;"> <h1 id="sectionTitle">Dashboard</h1> <button onclick="firebaseLogout()">🚪 Sair</button> </div> <div class="admin-dashboard"> <!-- DASHBOARD SECTION --> <section id="dashboard" class="section active"> <h2>📊 Dashboard</h2> <div class="stats"> <div class="stat-card"> <h3>Total Utilizadores</h3> <div class="number" id="totalUsers">0</div> </div> <div class="stat-card"> <h3>Total Instituições</h3> <div class="number" id="totalInstituicoes">0</div> </div> <div class="stat-card"> <h3>Total Professores</h3> <div class="number" id="totalProfessores">0</div> </div> <div class="stat-card"> <h3>Total Alunos</h3> <div class="number" id="totalAlunos">0</div> </div> </div> </section> <!-- USUARIOS SECTION --> <section id="usuarios" class="section"> <h2>👥 Gestão de Utilizadores</h2> <div class="card"> <table class="table"> <thead> <tr> <th>Email</th> <th>Tipo</th> <th>Data Registo</th> <th>Ações</th> </tr> </thead> <tbody id="usuariosList"> <tr><td colspan="4">Carregando...</td></tr> </tbody> </table> </div> </section> <!-- INSTITUCOES SECTION --> <section id="institucoes" class="section"> <h2>🏫 Gestão de Instituições</h2> <div class="card"> <button class="card-button" onclick="openModal('instModal')">+ Nova Instituição</button> <table class="table"> <thead> <tr> <th>Nome</th> <th>Email</th> <th>Ações</th> </tr> </thead> <tbody id="instituicoesList"> <tr><td colspan="3">Carregando...</td></tr> </tbody> </table> </div> </section> <!-- PROFESSORES SECTION --> <section id="professores" class="section"> <h2>👨‍🏫 Gestão de Professores</h2> <div class="card"> <button class="card-button" onclick="openModal('profModal')">+ Novo Professor</button> <table class="table"> <thead> <tr> <th>Nome</th> <th>Email</th> <th>Ações</th> </tr> </thead> <tbody id="professoresList"> <tr><td colspan="3">Carregando...</td></tr> </tbody> </table> </div> </section> <!-- ALUNOS SECTION --> <section id="alunos" class="section"> <h2>👩‍🎓 Gestão de Alunos</h2> <div class="card"> <button class="card-button" onclick="openModal('aluModal')">+ Novo Aluno</button> <table class="table"> <thead> <tr> <th>Nome</th> <th>Email</th> <th>Ações</th> </tr> </thead> <tbody id="alunosList"> <tr><td colspan="3">Carregando...</td></tr> </tbody> </table> </div> </section> <!-- DISCIPLINAS SECTION --> <section id="disciplinas" class="section"> <h2>📚 Gestão de Disciplinas</h2> <div class="card"> <button class="card-button" onclick="openModal('discModal')">+ Nova Disciplina</button> <table class="table"> <thead> <tr> <th>Nome</th> <th>Nível</th> <th>Ações</th> </tr> </thead> <tbody id="disciplinasList"> <tr><td colspan="3">Carregando...</td></tr> </tbody> </table> </div> </section> </div> </main> </div> <!-- MODAIS --> <div id="instModal" class="modal"> <div class="modal-content"> <div class="modal-header"><h2>🏫 Nova Instituição</h2><button class="modal-close" onclick="closeModal('instModal')">✕</button></div> <div class="form-group"><label>Nome</label><input type="text" id="instNome"></div> <div class="form-group"><label>Email</label><input type="email" id="instEmail"></div> <button class="btn btn-primary" onclick="saveInstituicao()">Guardar</button> </div> </div> <div id="profModal" class="modal"> <div class="modal-content"> <div class="modal-header"><h2>👨‍🏫 Novo Professor</h2><button class="modal-close" onclick="closeModal('profModal')">✕</button></div> <div class="form-group"><label>Nome</label><input type="text" id="profNome"></div> <div class="form-group"><label>Email</label><input type="email" id="profEmail"></div> <button class="btn btn-primary" onclick="saveProfessor()">Guardar</button> </div> </div> <div id="aluModal" class="modal"> <div class="modal-content"> <div class="modal-header"><h2>👩‍🎓 Novo Aluno</h2><button class="modal-close" onclick="closeModal('aluModal')">✕</button></div> <div class="form-group"><label>Nome</label><input type="text" id="aluNome"></div> <div class="form-group"><label>Email</label><input type="email" id="aluEmail"></div> <button class="btn btn-primary" onclick="saveAluno()">Guardar</button> </div> </div> <div id="discModal" class="modal"> <div class="modal-content"> <div class="modal-header"><h2>📚 Nova Disciplina</h2><button class="modal-close" onclick="closeModal('discModal')">✕</button></div> <div class="form-group"><label>Nome</label><input type="text" id="discNome"></div> <div class="form-group"><label>Nível</label><select id="discNivel"> <option value="">-- Selecionar --</option> <option value="creche">Creche</option> <option value="pre-escolar">Pré-Escolar</option> <option value="1-ciclo">1.º Ciclo</option> <option value="2-ciclo">2.º Ciclo</option> <option value="3-ciclo">3.º Ciclo</option> <option value="secundario">Ensino Secundário</option> <option value="superior">Ensino Superior</option> </select></div> <button class="btn btn-primary" onclick="saveDisciplina()">Guardar</button> </div> </div> <script src="firebase-config.js"></script> <script> let currentUser = null; function openModal(id) { document.getElementById(id).classList.add('active'); } function closeModal(id) { document.getElementById(id).classList.remove('active'); } function showSection(sectionId) { document.querySelectorAll('.section').forEach(s => s.classList.remove('active')); document.querySelectorAll('.admin-menu a').forEach(a => a.classList.remove('active')); document.getElementById(sectionId).classList.add('active'); event.target.classList.add('active'); document.getElementById('sectionTitle').textContent = event.target.textContent; loadData(); } function firebaseLogout() { auth.signOut().then(() => { window.location.reload(); }); } function loadData() { loadUsuarios(); loadInstituicoes(); loadProfessores(); loadAlunos(); loadDisciplinas(); updateStats(); } function updateStats() { database.ref('usuarios').once('value').then(snap => { document.getElementById('totalUsers').textContent = (snap.val() ? Object.keys(snap.val()).length : 0); }); database.ref('institucoes').once('value').then(snap => { document.getElementById('totalInstituicoes').textContent = (snap.val() ? Object.keys(snap.val()).length : 0); }); database.ref('professores').once('value').then(snap => { document.getElementById('totalProfessores').textContent = (snap.val() ? Object.keys(snap.val()).length : 0); }); database.ref('alunos').once('value').then(snap => { document.getElementById('totalAlunos').textContent = (snap.val() ? Object.keys(snap.val()).length : 0); }); } function loadUsuarios() { database.ref('usuarios').once('value').then(snapshot => { const tbody = document.getElementById('usuariosList'); tbody.innerHTML = ''; if (snapshot.val()) { Object.entries(snapshot.val()).forEach(([key, user]) => { tbody.innerHTML += `<tr> <td>${user.email}</td> <td>${user.tipo}</td> <td>${new Date(user.criacao).toLocaleDateString()}</td> <td><button onclick="deleteUser('${key}')" class="btn-delete">Eliminar</button></td> </tr>`; }); } }); } function loadInstituicoes() { database.ref('institucoes').once('value').then(snapshot => { const tbody = document.getElementById('instituicoesList'); tbody.innerHTML = ''; if (snapshot.val()) { Object.entries(snapshot.val()).forEach(([key, inst]) => { tbody.innerHTML += `<tr> <td>${inst.nome}</td> <td>${inst.email}</td> <td><button onclick="deleteData('institucoes', '${key}')" class="btn-delete">Eliminar</button></td> </tr>`; }); } }); } function loadProfessores() { database.ref('professores').once('value').then(snapshot => { const tbody = document.getElementById('professoresList'); tbody.innerHTML = ''; if (snapshot.val()) { Object.entries(snapshot.val()).forEach(([key, prof]) => { tbody.innerHTML += `<tr> <td>${prof.nome}</td> <td>${prof.email}</td> <td><button onclick="deleteData('professores', '${key}')" class="btn-delete">Eliminar</button></td> </tr>`; }); } }); } function loadAlunos() { database.ref('alunos').once('value').then(snapshot => { const tbody = document.getElementById('alunosList'); tbody.innerHTML = ''; if (snapshot.val()) { Object.entries(snapshot.val()).forEach(([key, aluno]) => { tbody.innerHTML += `<tr> <td>${aluno.nome}</td> <td>${aluno.email}</td> <td><button onclick="deleteData('alunos', '${key}')" class="btn-delete">Eliminar</button></td> </tr>`; }); } }); } function loadDisciplinas() { database.ref('disciplinas').once('value').then(snapshot => { const tbody = document.getElementById('disciplinasList'); tbody.innerHTML = ''; if (snapshot.val()) { Object.entries(snapshot.val()).forEach(([key, disc]) => { tbody.innerHTML += `<tr> <td>${disc.nome}</td> <td>${disc.nivel}</td> <td><button onclick="deleteData('disciplinas', '${key}')" class="btn-delete">Eliminar</button></td> </tr>`; }); } }); } function saveInstituicao() { const nome = document.getElementById('instNome').value; const email = document.getElementById('instEmail').value; if (!nome || !email) { alert('Preencha todos os campos'); return; } database.ref('institucoes').push({ nome: nome, email: email, data: new Date().toISOString() }).then(() => { alert('Guardado!'); document.getElementById('instNome').value = ''; document.getElementById('instEmail').value = ''; closeModal('instModal'); loadData(); }); } function saveProfessor() { const nome = document.getElementById('profNome').value; const email = document.getElementById('profEmail').value; if (!nome || !email) { alert('Preencha todos os campos'); return; } database.ref('professores').push({ nome: nome, email: email, data: new Date().toISOString() }).then(() => { alert('Guardado!'); document.getElementById('profNome').value = ''; document.getElementById('profEmail').value = ''; closeModal('profModal'); loadData(); }); } function saveAluno() { const nome = document.getElementById('aluNome').value; const email = document.getElementById('aluEmail').value; if (!nome || !email) { alert('Preencha todos os campos'); return; } database.ref('alunos').push({ nome: nome, email: email, data: new Date().toISOString() }).then(() => { alert('Guardado!'); document.getElementById('aluNome').value = ''; document.getElementById('aluEmail').value = ''; closeModal('aluModal'); loadData(); }); } function saveDisciplina() { const nome = document.getElementById('discNome').value; const nivel = document.getElementById('discNivel').value; if (!nome || !nivel) { alert('Preencha todos os campos'); return; } database.ref('disciplinas').push({ nome: nome, nivel: nivel, data: new Date().toISOString() }).then(() => { alert('Guardado!'); document.getElementById('discNome').value = ''; document.getElementById('discNivel').value = ''; closeModal('discModal'); loadData(); }); } function deleteData(ref, key) { if (confirm('Deseja eliminar?')) { database.ref(ref + '/' + key).remove().then(() => { alert('Eliminado!'); loadData(); }); } } function deleteUser(key) { if (confirm('Deseja eliminar este utilizador?')) { database.ref('usuarios/' + key).remove().then(() => { alert('Eliminado!'); loadData(); }); } } auth.onAuthStateChanged(user => { if (user) { currentUser = user; document.getElementById('adminName').textContent = user.email; document.getElementById('adminEmail').textContent = user.email; loadData(); } else { window.location.href = 'index.html'; } }); console.log('✅ Admin Dashboard carregado!'); </script> </body> </html> </artifact>
